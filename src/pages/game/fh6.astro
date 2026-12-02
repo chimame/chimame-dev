@@ -21,7 +21,7 @@ const socialCard = latest && ogImage ? { src: ogImage.src, alt: latest.alt } : u
 <Base page="gallery" title="FH6 Garage — chimame.dev" description="Forza Horizon 6 の痛車リバリーギャラリー。キャラクター、アニメ作品、車種を紹介します。" socialCard={socialCard}>
   <section class="shell garage" aria-labelledby="garage-title">
     <div class="garage-intro">
-      <p class="eyebrow mono"><span aria-hidden="true"></span> FORZA HORIZON 6</p>
+      <p class="eyebrow text-label"><span aria-hidden="true"></span> FORZA HORIZON 6</p>
       <h1 id="garage-title">FH6 <em>Garage<span>.</span></em></h1>
       <p>リバリーギャラリー</p>
     </div>
@@ -29,13 +29,12 @@ const socialCard = latest && ogImage ? { src: ogImage.src, alt: latest.alt } : u
     {liveries.length > 0 ? (
       <section aria-labelledby="collection-title">
         <div class="section-heading flex items-baseline gap-5">
-          <h2 id="collection-title" class="mono">LIVERY COLLECTION</h2>
-          <p class="gallery-count mono" data-gallery-count aria-live="polite">{liveries.length} 件</p>
+          <h2 id="collection-title" class="text-label">LIVERY COLLECTION</h2>
+          <p class="gallery-count text-label">{liveries.length} 件</p>
         </div>
         <div class="gallery-grid" data-gallery-grid>
           {liveries.map((livery) => <LiveryCard livery={livery} />)}
         </div>
-        <button type="button" class="action action-outline gallery-more" data-gallery-more hidden>もっと見る</button>
       </section>
     ) : <p class="gallery-note">公開中のリバリーはありません。</p>}
   </section>
@@ -48,29 +47,6 @@ const socialCard = latest && ogImage ? { src: ogImage.src, alt: latest.alt } : u
 
 <script>
   const grid = document.querySelector('[data-gallery-grid]');
-  const cards = Array.from(grid?.querySelectorAll<HTMLElement>('.livery-card') ?? []);
-  const more = document.querySelector<HTMLButtonElement>('[data-gallery-more]');
-  const count = document.querySelector('[data-gallery-count]');
-  const pageSize = 12;
-  let limit = pageSize;
-
-  function updateGallery() {
-    cards.forEach((card, index) => {
-      card.hidden = index >= limit;
-    });
-
-    if (more) more.hidden = cards.length <= limit;
-    if (count) count.textContent = cards.length <= limit ? `${cards.length} 件` : `${limit} / ${cards.length} 件`;
-  }
-
-  more?.addEventListener('click', () => {
-    const next = cards[limit];
-    limit += pageSize;
-    updateGallery();
-    next?.querySelector('a')?.focus();
-  });
-  updateGallery();
-
   const dialog = document.querySelector<HTMLDialogElement>('.image-dialog');
   const content = dialog?.querySelector('[data-dialog-content]');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -127,11 +103,8 @@ const socialCard = latest && ogImage ? { src: ogImage.src, alt: latest.alt } : u
       if (reducedMotion.matches) content.querySelector('img-auto-parallax')?.remove();
     });
 
-    const linkedIndex = cards.findIndex((card) => `#${card.id}` === location.hash);
-    if (linkedIndex >= 0) {
-      const linked = cards[linkedIndex];
-      limit = Math.ceil((linkedIndex + 1) / pageSize) * pageSize;
-      updateGallery();
+    const linked = document.getElementById(location.hash.slice(1));
+    if (linked?.matches('.livery-card') && grid?.contains(linked)) {
       linked.querySelector('a')?.focus({ preventScroll: true });
       openLivery(linked);
     }

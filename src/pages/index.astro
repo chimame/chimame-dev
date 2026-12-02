@@ -8,7 +8,7 @@ const cover = getLatestLivery(await getLiveries());
 <Base page="home" title="chimame.dev — Portfolio" description="chimame の個人ポートフォリオ。Forza Horizon 6 のリバリーギャラリー。">
   <section class:list={['shell', 'home-hero', { 'home-hero-single': !cover }]} aria-labelledby="home-title">
     <div class="hero-copy">
-      <p class="eyebrow mono"><span aria-hidden="true"></span> PERSONAL PORTFOLIO</p>
+      <p class="eyebrow text-label"><span aria-hidden="true"></span> PERSONAL PORTFOLIO</p>
       <h1 id="home-title">chimame<span>.</span></h1>
       <div class="hero-details">
         <p class="hero-description">Forza Horizon 6 の<br />痛車リバリーを制作しています。</p>
@@ -20,7 +20,7 @@ const cover = getLatestLivery(await getLiveries());
         <div class="hero-frame">
           <Image src={cover.image} alt={cover.alt} width={1080} format="webp" loading="eager" fetchpriority="high" />
         </div>
-        <figcaption class="mono flex items-center justify-between gap-4">
+        <figcaption class="text-label flex items-center justify-between gap-4">
           <span>FORZA HORIZON 6</span>
           <span>{cover.character}</span>
         </figcaption>

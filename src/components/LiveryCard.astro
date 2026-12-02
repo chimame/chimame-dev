@@ -30,7 +30,7 @@ const { livery: { data, id } } = Astro.props;
     <div class="livery-distribution">
       {data.shareCode && <p>シェアコード <code>{data.shareCode}</code></p>}
       {data.download && (
-        <a class="action action-outline" href={data.download.href} download={data.download.href.startsWith('/')}>
+        <a class="action action-outline" target="_blank" rel="noopener noreferrer" href={data.download.href} download={data.download.href.startsWith('/')}>
           {data.download.label}
         </a>
       )}

@@ -1,13 +1,5 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: "Space Grotesk";
-  src: url("@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 300 700;
-  font-display: swap;
-}
-
 :root {
   --background: #101218;
   --surface: #181b25;
@@ -21,7 +13,8 @@
 html {
   background: var(--background);
   color: var(--text);
-  font-family: "Helvetica Neue", Arial, "Hiragino Sans", "Yu Gothic", sans-serif;
+  font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+  font-weight: 500;
 }
 
 body {
@@ -40,10 +33,9 @@ a, button { -webkit-tap-highlight-color: transparent; }
   margin-inline: auto;
 }
 
-.mono {
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+.text-label {
   font-size: .8125rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: .09em;
 }
 
@@ -65,8 +57,8 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 .brand {
   font-size: 1rem;
-  font-weight: 750;
-  letter-spacing: -.045em;
+  font-weight: 700;
+  letter-spacing: -.025em;
 }
 
 .brand-domain {
@@ -88,7 +80,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   padding-block: .6rem;
   color: var(--muted);
   font-size: .9375rem;
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .site-nav a:hover, .site-nav [aria-current] { color: var(--text); }
@@ -147,17 +139,15 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .garage h1 {
   margin-block: .85rem 1.5rem;
   font-size: clamp(4rem, 9.05vw, 9rem);
-  font-weight: 800;
-  letter-spacing: -.093em;
+  font-weight: 700;
   line-height: .9;
 }
 
 .home-hero h1 {
   margin-block: .85rem clamp(1.6rem, 4vw, 2.6rem);
-  font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(3.55rem, 8.5vw, 8.25rem);
   font-weight: 700;
-  letter-spacing: -.069em;
+  letter-spacing: -.055em;
   line-height: .88;
   text-shadow: 0 3px 32px #0a102577;
 }
@@ -264,12 +254,10 @@ button.action { cursor: pointer; }
   content: "";
 }
 
-.gallery-more { margin-top: 1.5rem; }
-
 .garage { padding-block: clamp(3rem, 7vw, 6rem); }
 .garage-intro { padding-bottom: clamp(2.25rem, 5vw, 4.5rem); }
-.garage h1 { font-size: clamp(3.55rem, 8.4vw, 8rem); letter-spacing: -.065em; }
-.garage h1 em { font-style: normal; font-weight: 450; }
+.garage h1 { font-size: clamp(3.55rem, 8.4vw, 8rem); letter-spacing: -.045em; }
+.garage h1 em { font-style: normal; font-weight: 500; }
 .garage-intro > p:last-child { font-size: clamp(1rem, 2.2vw, 1.3rem); }
 .gallery-note { color: var(--muted); }
 .gallery-count { order: 1; flex-shrink: 0; }
@@ -281,15 +269,77 @@ button.action { cursor: pointer; }
 }
 
 .livery-card {
+  display: flex;
   flex-direction: column;
   min-width: 0;
   border: 1px solid var(--line);
   background: var(--surface);
 }
 
-.livery-card:not([hidden]) { display: flex; }
 .livery-card:hover, .livery-card:focus-within { border-color: var(--accent); }
-.livery-link { display: block; }
+.livery-link {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  flex: 1;
+}
+
+@supports (grid-template-rows: subgrid) {
+  .livery-card {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @media (width > 54rem) {
+    .gallery-grid > .livery-card:nth-child(3n + 2) {
+      --livery-arrival-delay: 300ms;
+      --livery-arrival-offset: 8%;
+    }
+
+    .gallery-grid > .livery-card:nth-child(3n + 3) {
+      --livery-arrival-delay: 600ms;
+      --livery-arrival-offset: 16%;
+    }
+  }
+
+  @supports (animation-timeline: view()) and (animation-range: entry 12% entry 82%) {
+    .livery-card:not(:focus-within) {
+      animation-name: livery-arrival;
+      animation-duration: 1ms;
+      animation-timing-function: ease-in-out;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry calc(12% + var(--livery-arrival-offset, 0%))
+        entry calc(82% + var(--livery-arrival-offset, 0%));
+    }
+  }
+
+  @supports (animation-trigger: --livery-entry play-once) and
+            (timeline-trigger: --livery-entry view() entry 12% exit 100%) and
+            (trigger-scope: --livery-entry) {
+    .livery-card:not(:focus-within) {
+      animation-name: livery-arrival;
+      animation-duration: 1s;
+      animation-delay: var(--livery-arrival-delay, 0s);
+      animation-timing-function: ease-out;
+      animation-fill-mode: both;
+      animation-timeline: auto;
+      animation-range: normal;
+      timeline-trigger: --livery-entry view() entry 12% exit 100%;
+      trigger-scope: --livery-entry;
+      animation-trigger: --livery-entry play-once;
+    }
+  }
+}
+
+@keyframes livery-arrival {
+  from { opacity: .1; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .livery-link:focus-visible { outline-offset: 3px; }
 
 .livery-media {
@@ -311,20 +361,21 @@ button.action { cursor: pointer; }
 }
 
 .livery-info {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: .35rem;
   padding: .83rem 1rem 1rem;
 }
 
 .livery-info h3, .detail-info h2 {
   font-size: clamp(1.4rem, 2.4vw, 2.2rem);
-  font-weight: 750;
-  line-height: 1.12;
-  letter-spacing: -.045em;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -.025em;
   overflow-wrap: anywhere;
 }
 
-.livery-model { color: var(--muted); overflow-wrap: anywhere; }
+.livery-model { margin-top: auto; color: var(--muted); overflow-wrap: anywhere; }
 
 .livery-distribution {
   display: flex;

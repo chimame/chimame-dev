@@ -1,4 +1,6 @@
 ---
+import '@fontsource/zen-maru-gothic/500.css';
+import '@fontsource/zen-maru-gothic/700.css';
 import '../styles/global.css';
 import { socialImageWidth, socialImageHeight } from '../data/social-images';
 
@@ -67,7 +69,7 @@ const socialImage = new URL(card.src, Astro.site);
           <span class="site-mark" aria-hidden="true"></span>
           chimame<span class="brand-domain">.dev</span>
         </a>
-        <span class="mono">© {new Date().getFullYear()} chimame</span>
+        <span class="text-label">© {new Date().getFullYear()} chimame</span>
       </div>
     </footer>
   </body>

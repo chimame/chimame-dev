@@ -11,5 +11,5 @@ export async function getLiveries() {
 }
 
 export function getLatestLivery(liveries: readonly CollectionEntry<'liveries'>[]) {
-  return liveries.find(({ data }) => !data.sample)?.data;
+  return liveries.find(({ data }) => !data.sample);
 }

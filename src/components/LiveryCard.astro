@@ -10,20 +10,21 @@ const { livery: { data, id } } = Astro.props;
 ---
 <article class="livery-card" id={`livery-${id}`}>
   <a class="livery-link" href={data.image.src} data-livery-open aria-haspopup="dialog">
-    <div class="livery-media">
+    <div class="work-media livery-media">
       <Image
         src={data.image}
         alt=""
         width={768}
         widths={[320, 500, 768]}
-        sizes="(max-width: 36rem) 90vw, (max-width: 54rem) 46vw, 26rem"
+        sizes="(max-width: 36rem) 92vw, (max-width: 54rem) 45vw, (min-width: 92rem) 27rem, 30vw"
         format="webp"
         loading="lazy"
       />
+      <span class="image-expand" aria-hidden="true"></span>
     </div>
     <div class="livery-info">
-      <h3>{data.character}</h3>
-      <p class="livery-model">{data.carModel}</p>
+      <h3 class="work-character">{data.character}</h3>
+      <p class="work-model livery-model">{data.carModel}</p>
     </div>
   </a>
   {(data.shareCode || data.download) && (

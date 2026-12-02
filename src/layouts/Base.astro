@@ -1,0 +1,74 @@
+---
+import '../styles/global.css';
+import { socialImageWidth, socialImageHeight } from '../data/social-images';
+
+interface Props {
+  title: string;
+  description: string;
+  page: 'home' | 'gallery';
+  socialCard?: { src: string; alt: string };
+}
+
+const { title, description, page, socialCard } = Astro.props;
+const isHome = page === 'home';
+const canonical = new URL(isHome ? '/' : '/game/fh6', Astro.site);
+const card = socialCard ?? (isHome
+  ? { src: '/og/home-flat.jpg', alt: '黒地に淡い青紫の幾何学模様と chimame.dev の文字' }
+  : { src: '/og/fh6-placeholder.jpg', alt: '黒地に FH6 Garage と ITASHA LIVERY GALLERY の文字' });
+const socialImage = new URL(card.src, Astro.site);
+---
+<!doctype html>
+<html lang="ja" class="scheme-dark" prefix="og: https://ogp.me/ns#">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#101218" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="canonical" href={canonical} />
+    <title>{title}</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="chimame.dev" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(socialImageWidth)} />
+    <meta property="og:image:height" content={String(socialImageHeight)} />
+    <meta property="og:image:alt" content={card.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image:alt" content={card.alt} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">本文へスキップ</a>
+    <header class="site-header">
+      <div class="shell flex h-full items-center justify-between gap-5">
+        <a class="brand inline-flex items-center gap-3" href="/">
+          <span class="site-mark" aria-hidden="true"></span>
+          chimame<span class="brand-domain">.dev</span>
+        </a>
+        <nav class="site-nav flex items-center gap-6 sm:gap-9" aria-label="メインナビゲーション">
+          <a href="/" aria-current={isHome ? 'page' : undefined}>Home</a>
+          <a href="/game/fh6" aria-current={!isHome ? 'page' : undefined}>Garage</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class:list={{ 'home-main': isHome }}>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="shell flex flex-wrap items-center justify-between gap-4">
+        <a class="brand inline-flex items-center gap-3" href="/">
+          <span class="site-mark" aria-hidden="true"></span>
+          chimame<span class="brand-domain">.dev</span>
+        </a>
+        <span class="mono">© {new Date().getFullYear()} chimame</span>
+      </div>
+    </footer>
+  </body>
+</html>

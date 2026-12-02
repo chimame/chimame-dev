@@ -1,0 +1,57 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+
+interface Props {
+  livery: CollectionEntry<'liveries'>;
+}
+
+const { livery: { data, id } } = Astro.props;
+---
+<article class="livery-card" id={`livery-${id}`}>
+  <a class="livery-link" href={data.image.src} data-livery-open aria-haspopup="dialog">
+    <div class="livery-media">
+      <Image
+        src={data.image}
+        alt=""
+        width={768}
+        widths={[320, 500, 768]}
+        sizes="(max-width: 36rem) 90vw, (max-width: 54rem) 46vw, 26rem"
+        format="webp"
+        loading="lazy"
+      />
+    </div>
+    <div class="livery-info">
+      <h3>{data.character}</h3>
+      <p class="livery-model">{data.carModel}</p>
+    </div>
+  </a>
+  {(data.shareCode || data.download) && (
+    <div class="livery-distribution">
+      {data.shareCode && <p>シェアコード <code>{data.shareCode}</code></p>}
+      {data.download && (
+        <a class="action action-outline" href={data.download.href} download={data.download.href.startsWith('/')}>
+          {data.download.label}
+        </a>
+      )}
+    </div>
+  )}
+  <template data-livery-detail>
+    <figure class="detail-media">
+      <img src={data.image.src} width={data.image.width} height={data.image.height} alt={data.alt} />
+    </figure>
+    <div class="detail-info">
+      <h2 id="detail-title">{data.character}</h2>
+      <dl class="livery-metadata">
+        <div>
+          <dt>アニメ作品</dt>
+          <dd>{data.animeTitle}</dd>
+        </div>
+        <div>
+          <dt>車種</dt>
+          <dd>{data.carModel}</dd>
+        </div>
+      </dl>
+    </div>
+  </template>
+</article>

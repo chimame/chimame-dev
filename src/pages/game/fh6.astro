@@ -1,0 +1,139 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import LiveryCard from '../../components/LiveryCard.astro';
+import { getLatestLivery, getLiveries } from '../../data/liveries';
+import { socialImageWidth, socialImageHeight } from '../../data/social-images';
+
+const liveries = await getLiveries();
+const latest = getLatestLivery(liveries);
+const ogImage = latest && await getImage({
+  src: latest.image,
+  width: socialImageWidth,
+  height: socialImageHeight,
+  fit: 'contain',
+  background: '#101218',
+  format: 'jpg',
+  quality: 86,
+});
+const socialCard = latest && ogImage ? { src: ogImage.src, alt: latest.alt } : undefined;
+---
+<Base page="gallery" title="FH6 Garage — chimame.dev" description="Forza Horizon 6 の痛車リバリーギャラリー。キャラクター、アニメ作品、車種を紹介します。" socialCard={socialCard}>
+  <section class="shell garage" aria-labelledby="garage-title">
+    <div class="garage-intro">
+      <p class="eyebrow mono"><span aria-hidden="true"></span> FORZA HORIZON 6</p>
+      <h1 id="garage-title">FH6 <em>Garage<span>.</span></em></h1>
+      <p>リバリーギャラリー</p>
+    </div>
+
+    {liveries.length > 0 ? (
+      <section aria-labelledby="collection-title">
+        <div class="section-heading flex items-baseline gap-5">
+          <h2 id="collection-title" class="mono">LIVERY COLLECTION</h2>
+          <p class="gallery-count mono" data-gallery-count aria-live="polite">{liveries.length} 件</p>
+        </div>
+        <div class="gallery-grid" data-gallery-grid>
+          {liveries.map((livery) => <LiveryCard livery={livery} />)}
+        </div>
+        <button type="button" class="action action-outline gallery-more" data-gallery-more hidden>もっと見る</button>
+      </section>
+    ) : <p class="gallery-note">公開中のリバリーはありません。</p>}
+  </section>
+
+  <dialog class="image-dialog" aria-labelledby="detail-title">
+    <form method="dialog"><button class="action action-outline" autofocus>閉じる</button></form>
+    <div data-dialog-content></div>
+  </dialog>
+</Base>
+
+<script>
+  const grid = document.querySelector('[data-gallery-grid]');
+  const cards = Array.from(grid?.querySelectorAll<HTMLElement>('.livery-card') ?? []);
+  const more = document.querySelector<HTMLButtonElement>('[data-gallery-more]');
+  const count = document.querySelector('[data-gallery-count]');
+  const pageSize = 12;
+  let limit = pageSize;
+
+  function updateGallery() {
+    cards.forEach((card, index) => {
+      card.hidden = index >= limit;
+    });
+
+    if (more) more.hidden = cards.length <= limit;
+    if (count) count.textContent = cards.length <= limit ? `${cards.length} 件` : `${limit} / ${cards.length} 件`;
+  }
+
+  more?.addEventListener('click', () => {
+    const next = cards[limit];
+    limit += pageSize;
+    updateGallery();
+    next?.querySelector('a')?.focus();
+  });
+  updateGallery();
+
+  const dialog = document.querySelector<HTMLDialogElement>('.image-dialog');
+  const content = dialog?.querySelector('[data-dialog-content]');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (dialog && content && typeof dialog.showModal === 'function') {
+    function openLivery(card: HTMLElement) {
+      const template = card.querySelector<HTMLTemplateElement>('[data-livery-detail]');
+      if (!template || !dialog || !content) return;
+
+      content.replaceChildren(template.content.cloneNode(true));
+      dialog.showModal();
+
+      const image = content.querySelector<HTMLImageElement>('.detail-media img');
+      if (!image || reducedMotion.matches || !('gpu' in navigator)) return;
+
+      void import('img-auto-parallax').then(({ configure, isSupported }) => {
+        configure({ wasmPaths: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/' });
+        return isSupported('fastdepth');
+      }).then(async (supported) => {
+        if (!supported || !image.isConnected || reducedMotion.matches) return;
+        await import('img-auto-parallax/define');
+        if (!image.isConnected || reducedMotion.matches) return;
+
+        const parallax = document.createElement('img-auto-parallax');
+        parallax.setAttribute('src', image.src);
+        parallax.setAttribute('alt', image.alt);
+        parallax.setAttribute('model', 'fastdepth');
+        parallax.setAttribute('aria-hidden', 'true');
+        parallax.addEventListener('parallax-ready', () => parallax.classList.add('is-ready'), { once: true });
+        parallax.addEventListener('parallax-error', () => parallax.remove(), { once: true });
+        image.after(parallax);
+      }).catch(() => {
+        // The static image remains visible when the enhancement cannot load.
+      });
+    }
+
+    grid?.addEventListener('click', (event) => {
+      const mouse = event as MouseEvent;
+      if (mouse.metaKey || mouse.ctrlKey || mouse.shiftKey || mouse.altKey) return;
+
+      const link = (event.target as HTMLElement).closest('[data-livery-open]');
+      const card = link?.closest<HTMLElement>('.livery-card');
+      if (!card) return;
+
+      event.preventDefault();
+      openLivery(card);
+    });
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => content.replaceChildren());
+    reducedMotion.addEventListener('change', () => {
+      if (reducedMotion.matches) content.querySelector('img-auto-parallax')?.remove();
+    });
+
+    const linkedIndex = cards.findIndex((card) => `#${card.id}` === location.hash);
+    if (linkedIndex >= 0) {
+      const linked = cards[linkedIndex];
+      limit = Math.ceil((linkedIndex + 1) / pageSize) * pageSize;
+      updateGallery();
+      linked.querySelector('a')?.focus({ preventScroll: true });
+      openLivery(linked);
+    }
+  }
+</script>
